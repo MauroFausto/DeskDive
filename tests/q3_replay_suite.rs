@@ -131,6 +131,7 @@ async fn q3_tier1_voice_routing_and_wake_gating() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -603,6 +604,7 @@ async fn q3_tier1_100_interruption_races_and_playback_cut() {
                 motor: io.clone(),
                 verify: io.clone(),
                 capabilities: io.capabilities,
+            auto_pause_on_uncertain_verify: true,
             },
         )
         .await
@@ -646,6 +648,7 @@ async fn q3_tier1_100_interruption_races_and_playback_cut() {
                 motor: rec.io.clone(),
                 verify: rec.io.clone(),
                 capabilities: rec.io.capabilities,
+            auto_pause_on_uncertain_verify: true,
             },
         )
         .await
@@ -698,6 +701,7 @@ async fn q3_tier1_100_interruption_races_and_playback_cut() {
             motor: duplex_rec.io.clone(),
             verify: duplex_rec.io.clone(),
             capabilities: duplex_rec.io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -878,6 +882,7 @@ async fn q3_tier1_200_event_3tier_memory_reset_editor_and_3h_budget() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
         |usage| {
             quote_micro_usd(

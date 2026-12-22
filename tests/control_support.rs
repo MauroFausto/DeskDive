@@ -126,6 +126,7 @@ impl Harness {
                 motor: self.clone(),
                 verify: self.clone(),
                 capabilities: self.capabilities,
+            auto_pause_on_uncertain_verify: true,
             },
         )
         .await
@@ -635,6 +636,7 @@ impl Recorder {
                 motor: self.io.clone(),
                 verify,
                 capabilities: self.io.capabilities,
+            auto_pause_on_uncertain_verify: true,
             },
         )
         .await

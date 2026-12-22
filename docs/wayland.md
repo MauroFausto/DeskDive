@@ -29,6 +29,9 @@ deskdive mcp --print-config --session wayland   # keep --session in the printed 
 | **Sway (wlroots)** | `grim` | `wlr-layer-shell` HUD, verified live `1.0 <-> 1.5` scale switching | Same capture-only boundary on native Wayland |
 | **GNOME Shell** | `xdg-desktop-portal` ScreenCast (`266.5 ms` median nested; opened lazily only when capture is requested) | No `wlr-layer-shell` on GNOME | Overlay unavailable; `doctor` reports portal `AvailableDeviceTypes` passively without opening a chooser |
 | **Hyprland (wlroots)** | `grim` with `hyprctl` output geometry and focused-window metadata (observation only) | `wlr-layer-shell` | Nested container test lacked a usable output; real-GPU reports and PRs welcome |
+| **COSMIC (XWayland `--session x11`)** | MIT-SHM on the XWayland root may be blank; DeskDive retries with `cosmic-screenshot` (`--interactive=false`, `--modal=false`) or `grim`, then crops to the requested bounds | Same X11 session stack as above | Install `cosmic-screenshot` on COSMIC; prefer `--session wayland` when a native Wayland build and compositor hooks are available |
+
+On COSMIC with `--session x11`, root readback through XWayland often returns a uniform black frame even when individual X11 window pixmaps are readable. When the host session is Wayland and the sampled root capture looks blank, the X11 backend logs a warning and invokes compositor screenshot tools before returning an error to the agent.
 
 ## Opt-in ScreenCast restore token and evdev monitoring
 

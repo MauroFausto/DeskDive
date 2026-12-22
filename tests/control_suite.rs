@@ -652,6 +652,7 @@ async fn quartz_control(mode: ExecutionMode) -> (Arc<QuartzDesktop>, ControlHand
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -1599,6 +1600,7 @@ async fn grounded_click_confirms_a_change_inside_its_box_without_a_visual_worker
             motor: io.clone(),
             verify: verify::build(&profile, None).unwrap(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -1983,6 +1985,7 @@ async fn start_responsive(io: &Arc<Harness>) -> ControlHandle {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -2597,6 +2600,7 @@ async fn with_stalled_audio(
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -3293,6 +3297,7 @@ async fn duplex_speech_keeps_bounded_deadline_and_passthrough_ignores_idle_deadl
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -3337,6 +3342,7 @@ async fn brain_error_during_local_review_reports_error_without_cancelling_review
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -3415,6 +3421,7 @@ async fn targeted_live_cancellation_during_playback_keeps_sibling_deferred_call(
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -3562,6 +3569,7 @@ async fn brain_eof_during_playback_preserves_active_microphone_recognizer() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -3759,6 +3767,7 @@ impl GatedDuplex {
                 motor: io.clone(),
                 verify: io.clone(),
                 capabilities: io.capabilities,
+            auto_pause_on_uncertain_verify: true,
             },
         )
         .await
@@ -4997,6 +5006,7 @@ async fn clipboard_paste_preserves_the_desktop_chord_through_action_feedback() {
                 motor: io.clone(),
                 verify: io.clone(),
                 capabilities: io.capabilities,
+            auto_pause_on_uncertain_verify: true,
             },
         )
         .await
@@ -5025,6 +5035,7 @@ async fn next_tab_uses_the_live_foreground_on_first_command_and_after_focus_chan
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -5545,6 +5556,7 @@ async fn ready_cancellation_beats_draining_a_queued_tool_when_active_job_complet
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -5704,6 +5716,7 @@ async fn exhausted_coop_budget_cancellation_still_beats_draining_a_queued_tool()
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -5829,6 +5842,7 @@ async fn instant_tab_switch_invalidates_stale_pre_tab_observation() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -6108,6 +6122,7 @@ async fn instant_tab_switch_rechecks_live_focus_before_sending_key() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -6154,6 +6169,7 @@ async fn voice_tab_switch_from_listening_retires_generation() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -6238,6 +6254,7 @@ async fn browser_shortcuts_use_platform_chords_locally_only_when_driveable() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -6299,6 +6316,7 @@ async fn windows_browser_classes_require_a_browser_title_for_local_shortcuts() {
                 motor: io.clone(),
                 verify: io.clone(),
                 capabilities: io.capabilities,
+            auto_pause_on_uncertain_verify: true,
             },
         )
         .await
@@ -6487,6 +6505,7 @@ async fn wake_filters_pcm_and_background_before_provisional_and_committed_comman
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -6592,6 +6611,7 @@ async fn barge_in_samples_the_active_output_before_flushing() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -6698,6 +6718,7 @@ async fn streaming_previews_skip_addressability_and_only_finals_reach_the_decide
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -6824,6 +6845,7 @@ async fn wake_words_with_local_decider_do_not_drop_stripped_command() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -7034,6 +7056,7 @@ async fn noop_overlay_refusal_does_not_leave_stale_review_observation() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -7265,6 +7288,7 @@ async fn focus_window_reports_ambiguity_even_when_one_matching_window_is_active(
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -7323,6 +7347,7 @@ async fn focus_window_prefers_higher_tier_window_over_active_app_match_and_verif
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -7385,6 +7410,7 @@ async fn focus_window_refreshes_stale_cached_observation_before_already_focused_
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -7498,6 +7524,7 @@ async fn focus_window_contradicts_when_post_activation_focus_lands_on_wrong_wind
                 motor: io.clone(),
                 verify: io.clone(),
                 capabilities: io.capabilities,
+            auto_pause_on_uncertain_verify: true,
             },
         )
         .await
@@ -7539,6 +7566,7 @@ async fn focus_window_propagates_enumeration_errors_without_falling_back() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -7605,6 +7633,7 @@ async fn focus_window_recaptures_when_focus_shifts_during_window_enumeration() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await

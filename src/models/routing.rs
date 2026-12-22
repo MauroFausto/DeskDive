@@ -532,6 +532,7 @@ pub fn build_models(config: &RoutingConfig) -> Result<ModelBundle, ModelError> {
         verifier,
         !matches!(profile.adapter.as_str(), "disabled" | "os"),
         false,
+        false,
     )
 }
 
@@ -702,6 +703,7 @@ impl super::RoutePlan {
                 }
             }
         };
+        let auto_pause_on_uncertain_verify = !matches!(self.decide, DecisionPlan::Disabled);
         assemble_bundle(
             &speech,
             &brain,
@@ -713,6 +715,7 @@ impl super::RoutePlan {
                 VerificationPlan::Disabled | VerificationPlan::OsOnly
             ),
             app.control.action_block_enabled,
+            auto_pause_on_uncertain_verify,
         )
     }
 }
@@ -725,6 +728,7 @@ fn assemble_bundle(
     verify: Arc<dyn Verify>,
     visual_verification: bool,
     blocks: bool,
+    auto_pause_on_uncertain_verify: bool,
 ) -> Result<ModelBundle, ModelError> {
     let speech_profile = speech_route.for_role("openai-transcribe")?;
     let brain_profile = brain_route.for_role("openai-compat")?;
@@ -850,6 +854,7 @@ fn assemble_bundle(
             continuous_motor: matches!(motor_profile.adapter.as_str(), "vla-msgpack" | "aggregate"),
             visual_verification,
         },
+        auto_pause_on_uncertain_verify,
     })
 }
 
@@ -860,5 +865,23 @@ mod tests {
     #[test]
     fn resolved_credentials_are_redacted() {
         assert_eq!(format!("{:?}", Secret("hidden".into())), "[REDACTED]");
+    }
+
+    #[test]
+    fn disabled_decide_disables_uncertain_verify_auto_pause() {
+        use super::super::{Catalog, DecisionPlan, RoutePlan};
+        use crate::config::{AppConfig, EnvFileStore};
+        let dir = std::env::temp_dir().join(format!("deskdive-routing-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut app = AppConfig::default();
+        app.routing.decide = "disabled".into();
+        let plan = RoutePlan::resolve(&app, &Catalog::builtin()).unwrap();
+        assert!(matches!(plan.decide, DecisionPlan::Disabled));
+        let bundle = plan
+            .bind(&app, &EnvFileStore::new(dir.join("env")), None)
+            .unwrap();
+        assert!(!bundle.auto_pause_on_uncertain_verify);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

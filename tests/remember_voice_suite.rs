@@ -142,6 +142,7 @@ async fn only_committed_local_memory_rotates_an_existing_epoch() {
             verify: io.clone(),
             decider: Arc::new(NoopDecider),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await

@@ -91,6 +91,7 @@ pub fn build(profile: &ProfileConfig, api_key: Option<&str>) -> Result<ModelBund
             continuous_motor: true,
             visual_verification: true,
         },
+        auto_pause_on_uncertain_verify: true,
     })
 }
 

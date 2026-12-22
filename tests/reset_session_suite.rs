@@ -139,6 +139,7 @@ async fn priced_control() -> (Arc<Harness>, Arc<Metered>, ControlHandle) {
         motor: io.clone(),
         verify: io.clone(),
         capabilities: io.capabilities,
+    auto_pause_on_uncertain_verify: true,
     };
     let cfg = ControlConfig {
         max_session_micro_usd: Some(10),

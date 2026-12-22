@@ -624,6 +624,7 @@ async fn duplex() -> (Arc<support::Harness>, ControlHandle, Socket) {
                 brain_audio_input: true,
                 ..Default::default()
             },
+            auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -1533,6 +1534,7 @@ async fn pointing_session(
                 brain_audio_input: true,
                 ..Default::default()
             },
+            auto_pause_on_uncertain_verify: true,
         },
     )
     .await

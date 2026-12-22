@@ -106,6 +106,7 @@ impl Desktop {
                 motor: io.clone(),
                 verify: io.clone(),
                 capabilities: io.capabilities,
+            auto_pause_on_uncertain_verify: true,
             },
         )
         .await
@@ -752,7 +753,7 @@ async fn invalid_steps_and_zero_timeout_are_rejected_before_desktop_work() {
     };
     assert!(
         matches!(start_control(invalid,io.clone(),io.clone(),None,ModelBundle {
-        decider: Arc::new(NoopDecider), speech:io.clone(), brain:io.clone(), motor:io.clone(), verify:io.clone(), capabilities:io.capabilities,
+        decider: Arc::new(NoopDecider), speech:io.clone(), brain:io.clone(), motor:io.clone(), verify:io.clone(), capabilities:io.capabilities, auto_pause_on_uncertain_verify: true,
     }).await, Err(ControlError::InvalidRequest(reason)) if reason.contains("model_timeout_secs"))
     );
     assert_eq!(io.captures.load(Ordering::Relaxed), 0);

@@ -273,6 +273,7 @@ async fn sampled_owner(motor: Arc<dyn Motor>) -> (ControlHandle, Arc<FakeDesktop
             motor,
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -328,6 +329,7 @@ async fn tied_exact_candidates_never_promote_a_weaker_local_match() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -771,6 +773,7 @@ async fn stalled_capture_is_restored_without_blocking_scheduled_input() {
             motor: Arc::new(SlowReader(io.clone())),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -1010,6 +1013,7 @@ async fn slow_warmup_does_not_evict_initial_observation() {
             motor: Arc::new(WarmupDelayMotor),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -1088,6 +1092,7 @@ async fn reviewed_continuous_action_aborts_if_refreshed_frame_drifts() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -1324,6 +1329,7 @@ async fn capture_cancel_during_hide_and_local_stop_restore_error() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -1372,6 +1378,7 @@ async fn capture_cancel_during_hide_and_local_stop_restore_error() {
             motor,
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -1416,6 +1423,7 @@ async fn expired_held_drag_burst_aborts_before_moving_pointer() {
             motor,
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -1629,6 +1637,7 @@ async fn expired_held_drag_across_pre_move_yield_aborts_before_moving_pointer() 
             motor,
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -1857,6 +1866,7 @@ async fn physical_escape_during_calm_dwell_through_owner_stops_before_first_pres
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await
@@ -1924,6 +1934,7 @@ async fn sampled_click_uses_the_motor_clock_through_the_desktop_driver() {
             motor: io.clone(),
             verify: io.clone(),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await

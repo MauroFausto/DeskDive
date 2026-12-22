@@ -431,6 +431,17 @@ pub struct ModelBundle {
     pub motor: Arc<dyn Motor>,
     pub verify: Arc<dyn Verify>,
     pub capabilities: ModelCapabilities,
+    /// When false (`decide = disabled` in routing), uncertain OS verify must not auto-pause.
+    pub auto_pause_on_uncertain_verify: bool,
+}
+
+impl ModelBundle {
+    /// Harness and unit tests keep auto-pause enabled unless they opt out explicitly.
+    #[must_use]
+    pub fn with_auto_pause_on_uncertain_verify(mut self, enabled: bool) -> Self {
+        self.auto_pause_on_uncertain_verify = enabled;
+        self
+    }
 }
 
 #[cfg(test)]

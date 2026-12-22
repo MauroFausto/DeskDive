@@ -777,6 +777,7 @@ fn offline() -> ModelBundle {
         motor: motor::build(&profile("direct", None), None).unwrap(),
         verify: verify::build(&profile("os", None), None).unwrap(),
         capabilities: ModelCapabilities::default(),
+    auto_pause_on_uncertain_verify: true,
     }
 }
 

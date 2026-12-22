@@ -1017,10 +1017,13 @@ impl Owner {
                     self.finish_step(reply, approval, Ok(failure));
                     return;
                 }
-                let halt = if progress.is_some_and(|progress| self.progress.record(progress)) {
+                let auto_pause = self.models.auto_pause_on_uncertain_verify;
+                let ineffective = progress.is_some_and(|progress| self.progress.record(progress));
+                let verify_exhausted = self.verify_budget.exhausted(&result);
+                let halt = if auto_pause && ineffective {
                     self.status.pause_cause = Some(PauseCause::NoProgress);
                     Some(gate::INEFFECTIVE_REASON)
-                } else if self.verify_budget.exhausted(&result) {
+                } else if auto_pause && verify_exhausted {
                     self.status.pause_cause = Some(PauseCause::NoProgress);
                     Some("Paused after three unsuccessful verifications")
                 } else if matches!(result, Err(ControlError::Desktop(DesktopError::Cancelled))) {

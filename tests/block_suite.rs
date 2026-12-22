@@ -226,6 +226,7 @@ async fn abort_counts_input_that_landed_even_if_capture_failed() {
                 speech: io.clone(),
                 verify: io.clone(),
                 capabilities: io.capabilities,
+            auto_pause_on_uncertain_verify: true,
             },
         )
         .await
@@ -479,6 +480,7 @@ async fn unconfirmed_step_aborts_block_after_counting_landed_click() {
                 speech: io.clone(),
                 verify: Arc::new(Verification(verdict)),
                 capabilities: io.capabilities,
+            auto_pause_on_uncertain_verify: true,
             },
         )
         .await

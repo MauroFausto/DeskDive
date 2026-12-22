@@ -704,6 +704,7 @@ async fn reviewing(
             verify: io.clone(),
             decider: Arc::new(NoopDecider),
             capabilities: io.capabilities,
+        auto_pause_on_uncertain_verify: true,
         },
     )
     .await

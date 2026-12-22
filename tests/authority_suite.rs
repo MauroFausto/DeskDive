@@ -41,6 +41,7 @@ fn models(io: &Arc<Harness>) -> ModelBundle {
         motor: io.clone(),
         verify: io.clone(),
         capabilities: io.capabilities,
+    auto_pause_on_uncertain_verify: true,
     }
 }
 
