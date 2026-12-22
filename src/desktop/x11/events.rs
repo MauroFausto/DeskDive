@@ -1,4 +1,31 @@
-use std::os::fd::{AsFd, OwnedFd};
+use std::{
+    os::fd::{AsFd, OwnedFd},
+    sync::atomic::{AtomicU64, Ordering},
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+static LAST_INJECT_MS: AtomicU64 = AtomicU64::new(0);
+const INJECT_GRACE_MS: u64 = 250;
+
+pub(crate) fn mark_injected() {
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0);
+    LAST_INJECT_MS.store(now, Ordering::Relaxed);
+}
+
+fn recently_injected() -> bool {
+    let last = LAST_INJECT_MS.load(Ordering::Relaxed);
+    if last == 0 {
+        return false;
+    }
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0);
+    now.saturating_sub(last) <= INJECT_GRACE_MS
+}
 
 use futures::stream;
 use tokio::io::unix::AsyncFd;
@@ -194,8 +221,13 @@ impl Subscription {
             }
             _ => return Ok(None),
         };
+        let source = if recently_injected() {
+            InputSource::Synthetic
+        } else {
+            self.sources.classify(sourceid)
+        };
         Ok(Some(InputEvent {
-            source: self.sources.classify(sourceid),
+            source,
             at: Instant::now(),
             server_time_ms: Some(server_ms),
             kind,

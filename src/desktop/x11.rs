@@ -594,6 +594,7 @@ impl X11Desktop {
     }
 
     fn send_button(&self, detail: u8, pressed: bool) -> Result<(), DesktopError> {
+        events::mark_injected();
         let event = if pressed {
             xproto::BUTTON_PRESS_EVENT
         } else {
@@ -682,19 +683,39 @@ impl Driver for X11Desktop {
     fn move_to(&self, x: i32, y: i32) -> Result<(), DesktopError> {
         let pixel =
             |v| i16::try_from(v).map_err(|_| DesktopError::InvalidInput(format!("XTest {v}")));
+        let dst_x = pixel(x)?;
+        let dst_y = pixel(y)?;
+        events::mark_injected();
         self.conn
             .xtest_fake_input(
                 xproto::MOTION_NOTIFY_EVENT,
                 0,
                 0,
                 self.root,
-                pixel(x)?,
-                pixel(y)?,
+                dst_x,
+                dst_y,
                 0,
             )
             .map_err(backend)?
             .check()
-            .map_err(backend)
+            .map_err(backend)?;
+        // COSMIC XWayland accepts XTest motion but leaves the pointer unmoved.
+        let pointer = self
+            .conn
+            .query_pointer(self.root)
+            .map_err(backend)?
+            .reply()
+            .map_err(backend)?;
+        if i32::from(pointer.root_x) != x || i32::from(pointer.root_y) != y {
+            events::mark_injected();
+            self.conn
+                .warp_pointer(x11rb::NONE, self.root, 0, 0, 0, 0, dst_x, dst_y)
+                .map_err(backend)?
+                .check()
+                .map_err(backend)?;
+            events::mark_injected();
+        }
+        Ok(())
     }
     fn button(&self, button: MouseButton, pressed: bool) -> Result<(), DesktopError> {
         self.send_button(

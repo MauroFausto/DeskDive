@@ -1,4 +1,5 @@
 mod composite;
+mod fallback;
 
 use std::{fs::File, os::unix::fs::FileExt};
 
@@ -147,7 +148,14 @@ impl Capture {
     }
 
     pub(super) fn grab(&mut self, conn: &Arc<RustConnection>, b: Rect) -> XResult<RgbaImage> {
-        let frame = self.grab_frame(conn, b)?;
+        let mut frame = self.grab_frame(conn, b)?;
+        if fallback::wayland_host() && fallback::is_blank(&frame) {
+            tracing::warn!(
+                bounds = ?b,
+                "XWayland root capture blank; trying compositor screenshot fallback"
+            );
+            frame = fallback::capture_rect(b).map_err(|err| err.to_string())?;
+        }
         if let Some(hint) = X11Desktop::blank_capture_diagnostic(&frame, self.gnome_wayland) {
             return Err(hint.into());
         }
