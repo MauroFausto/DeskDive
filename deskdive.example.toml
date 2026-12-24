@@ -112,11 +112,24 @@ share_annotations = false
 # [providers.whisper.http_headers]
 # x-project = "desktop"
 
-# Local grounding worker (one GPU worker at a time; test before enabling clicks):
+# Local grounding worker (one CPU/GPU worker at a time; test before enabling clicks):
 # [providers.grounder]
 # kind = "openai-grounding"
 # endpoint = "http://127.0.0.1:8001/v1"
 # model = "<your-grounding-model>"
+#
+# PinPoint-175M ONNX shim (engine/pinpoint/run.sh):
+# [providers.pinpoint]
+# kind = "openai-grounding"
+# endpoint = "http://127.0.0.1:8001/v1"
+# model = "pinpoint-175m"
+#
+# Deixis-0.8B via Ollama >= 0.40 (qwen35; fallback — set routing.motor = "deixis"):
+# Run: ./scripts/ollama-0.40-serve.sh  (listens on 127.0.0.1:11435; system :11434 may be too old)
+# [providers.deixis]
+# kind = "openai-grounding"
+# endpoint = "http://127.0.0.1:11435/v1"
+# model = "mertkayacs/deixis-0.8b:q4_k_m"
 
 # Local Dexter VLA motor worker:
 # [providers.dexter]

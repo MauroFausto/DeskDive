@@ -107,3 +107,11 @@ opt-level = 3
 
 [profile.release.package.tiny-skia]
 opt-level = 3
+
+# Local HITL: same deps/features as release, faster link/codegen (no fat LTO).
+# CI and shipped binaries still use `--release` only.
+[profile.release-local]
+inherits = "release"
+lto = false
+codegen-units = 16
+opt-level = 3

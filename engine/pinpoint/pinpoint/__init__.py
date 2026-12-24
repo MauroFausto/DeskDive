@@ -1,0 +1,1 @@
+"""PinPoint-175M ONNX shim for DeskDive openai-grounding."""

@@ -134,6 +134,24 @@ impl Http {
         prompt: String,
         images: Vec<String>,
     ) -> Result<Value, ModelError> {
+        self.structured_with_limit(prompt, images, None).await
+    }
+
+    /// Grounding calls need a tight generation cap (local VLMs such as Deixis).
+    pub async fn structured_grounding(
+        &self,
+        prompt: String,
+        images: Vec<String>,
+    ) -> Result<Value, ModelError> {
+        self.structured_with_limit(prompt, images, Some(256)).await
+    }
+
+    async fn structured_with_limit(
+        &self,
+        prompt: String,
+        images: Vec<String>,
+        max_tokens: Option<u32>,
+    ) -> Result<Value, ModelError> {
         let mut content = vec![json!({"type": "text", "text": prompt})];
         content.extend(
             images
@@ -144,30 +162,47 @@ impl Http {
         body["messages"] = json!([{"role":"user","content":content}]);
         body["response_format"] = json!({"type":"json_object"});
         body["temperature"] = json!(0);
+        if let Some(limit) = max_tokens {
+            body["max_tokens"] = json!(limit);
+        }
         if let Some(model) = &self.model {
             body["model"] = json!(model);
         }
-        let mut response = self.post(self.chat_path, body).await?;
+        let response = self.post(self.chat_path, body).await?;
         if response.get("choices").is_none() {
             // Some local endpoints return the requested JSON object directly.
             return Ok(response);
         }
         let choice = &response["choices"][0];
-        if (!choice["finish_reason"].is_null() && choice["finish_reason"] != "stop")
-            || !choice["message"]["refusal"].is_null()
+        if !choice["message"]["refusal"].is_null() {
+            return Err(ModelError::Protocol("Incomplete vision answer".into()));
+        }
+        let message = &choice["message"];
+        let combined = assistant_text(message);
+        if combined.trim().is_empty() {
+            return Err(ModelError::Protocol("Missing vision answer".into()));
+        }
+        let parsed = parse_json(&combined)?;
+        let reason = choice["finish_reason"].as_str();
+        if let Some(reason) = reason
+            && reason != "stop"
+            && reason != "length"
         {
             return Err(ModelError::Protocol("Incomplete vision answer".into()));
         }
-        let content = response
-            .pointer_mut("/choices/0/message/content")
-            .map(Value::take)
-            .ok_or_else(|| ModelError::Protocol("Missing vision answer".into()))?;
-        match content {
-            Value::String(text) => parse_json(&text),
-            Value::Object(_) | Value::Array(_) => Ok(content),
-            _ => Err(ModelError::Protocol("Missing vision answer".into())),
-        }
+        Ok(parsed)
     }
+}
+
+fn assistant_text(message: &Value) -> String {
+    let mut combined = String::new();
+    if let Some(text) = message["content"].as_str() {
+        combined.push_str(text);
+    }
+    if let Some(reasoning) = message["reasoning"].as_str() {
+        combined.push_str(reasoning);
+    }
+    combined
 }
 
 pub fn parse_json(text: &str) -> Result<Value, ModelError> {
@@ -180,9 +215,55 @@ pub fn parse_json(text: &str) -> Result<Value, ModelError> {
         .strip_prefix("```json")
         .or_else(|| text.strip_prefix("```"))
         .and_then(|s| s.strip_suffix("```"))
-        .unwrap_or(text);
-    serde_json::from_str(text)
-        .map_err(|_| ModelError::Protocol("Expected a JSON vision answer".into()))
+        .unwrap_or(text)
+        .trim();
+    if let Ok(value) = serde_json::from_str::<Value>(text) {
+        return Ok(value);
+    }
+    extracted_json_object(text).ok_or_else(|| {
+        ModelError::Protocol("Expected a JSON vision answer".into())
+    })
+}
+
+fn extracted_json_object(text: &str) -> Option<Value> {
+    let start = text.find('{')?;
+    let slice = &text[start..];
+    let mut depth = 0usize;
+    for (offset, ch) in slice.char_indices() {
+        match ch {
+            '{' => depth += 1,
+            '}' => {
+                depth = depth.checked_sub(1)?;
+                if depth == 0 {
+                    return serde_json::from_str(&slice[..=offset]).ok();
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_json_from_reasoning_block() {
+        let text = r#"Thinking... ```json
+{"x":12,"y":34,"space":"norm1000"}
+``` extra"#;
+        let v = parse_json(text).unwrap();
+        assert_eq!(v["x"], 12);
+        assert_eq!(v["space"], "norm1000");
+    }
+
+    #[test]
+    fn parse_json_extracts_embedded_object() {
+        let text = r#"prefix {"x": 1, "y": 2} suffix"#;
+        let v = parse_json(text).unwrap();
+        assert_eq!(v["x"], 1);
+    }
 }
 
 fn transport_error(err: reqwest::Error) -> ModelError {

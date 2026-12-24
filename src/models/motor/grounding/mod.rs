@@ -196,8 +196,21 @@ async fn request(
          Coordinates are relative to this image, from top left to bottom right."
     );
     ctx.check_budget()?;
-    let result = client.structured(prompt, vec![url]).await?;
+    let result = normalize_provider_reply(client.structured_grounding(prompt, vec![url]).await?);
     Ok((result, size))
+}
+
+fn normalize_provider_reply(mut reply: Value) -> Value {
+    if reply.get("not_found") == Some(&Value::Bool(true)) {
+        return serde_json::json!({"found": false});
+    }
+    if reply.get("x").is_some()
+        && reply.get("y").is_some()
+        && coordinate_space(&reply).is_none()
+    {
+        reply["space"] = Value::String("norm1000".into());
+    }
+    reply
 }
 
 fn invalid() -> ModelError {
